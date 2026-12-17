@@ -2,7 +2,7 @@
 
 Read this for pairing an edge host, selecting an environment/twins, installing or updating Edge Core, configuring drivers/workers, transport setup, and edge diagnostics.
 
-These operations are normally CLI/host work, not hosted MCP work. MCP may create or resolve the environment and twins before the handoff and verify cloud-visible state afterward. Read the [verified CLI command map](cli-command-map.md) before emitting exact commands.
+These operations are normally CLI/host work, not hosted MCP work. MCP may create or resolve the environment and twins before the handoff and verify cloud-visible state afterward. `cw_get_hardware_setup` reports, per robot, whether it is paired and live, the next step with the exact commands to run on the device, the workspace's edges, and what the catalog can supply when the user has no such robot. `cw_manage_hardware` pairs or unpairs a robot with an edge that is already installed, restarts an edge core (previewed until `execute=true`), and prepares an order link the user confirms on the purchase page. Read the [verified CLI command map](cli-command-map.md) before emitting exact commands.
 
 ## Separate the layers
 
@@ -33,6 +33,8 @@ sudo cyberwave pair
 Inspect `cyberwave pair --help` before using flags such as environment selection, non-interactive confirmation, release channel, or camera/microphone reconfiguration. Do not include a token directly on the command line unless the user accepts shell-history/process-list exposure and no safer input mechanism exists.
 
 Do not re-run pairing repeatedly after a partial failure. Inspect the service/config/edge registration first and resume the failed layer.
+
+Pairing needs the `developer` role or higher in the workspace, and `writer` when the workspace has no environment yet, because pairing then creates one. Without it, `cyberwave pair` stops before installing anything and names the workspace, and an installed Edge Core exits with code 78 when it starts, which systemd does not restart. An Edge Core that started offline and kept its drivers running only logs the refusal. The fix is the role, not a re-pair: after a workspace admin grants it, run `sudo systemctl restart cyberwave-edge-core` on Linux, `cyberwave edge restart` on macOS (where launchd keeps relaunching Edge Core until then), or `cyberwave pair` again.
 
 ## Configuration source
 
